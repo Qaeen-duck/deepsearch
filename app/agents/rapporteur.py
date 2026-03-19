@@ -38,7 +38,15 @@ class Rapporteur:
         results = state.get('research_results', [])
         output_format = state.get('output_format', 'markdown')
 
+        # 生成摘要
         summary = self._summarize_findings(query, results)
+
+        # 保存报告摘要到state(供Redis缓存)
+        state['report_summary'] = summary
+
+        # # 随机生成报告ID
+        # report_id = str(uuid.uuid4())[:8]
+        # state['report_id'] = report_id 
 
         organized_info = self._organize_information(summary, results)
 
@@ -348,22 +356,23 @@ class Rapporteur:
 
         return html_report
 
-    def save_report(self, report: str, filepath: str) -> bool:
+    def save_report(self, report: str, filepath: str) -> str:
+
         """
-        保存报告
-        Args:
-            report: The report to save
-            filepath: The path to save the report to
-        Returns:
-            True if the report was saved successfully, False otherwise
-        """
+                保存报告并返回文件路径
+                Args:
+                    report: The report to save
+                    filepath: The path to save the report to
+                Returns:
+                    文件路径（如果保存成功）或None（如果保存失败）
+                """
         try:
             with open(filepath, 'w', encoding='utf-8') as f:
                 f.write(report)
-            return True
+            return filepath
         except Exception as e:
             print(f"Error saving report: {e}")
-            return False
+            return None
 
     def __repr__(self) -> str:
         return f"Rapporteur(llm={self.llm})"

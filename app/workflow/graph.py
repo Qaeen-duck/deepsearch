@@ -7,6 +7,7 @@ from app.agents.coordinator import Coordinator
 from app.agents.planner import Planner
 from app.agents.researcher import Researcher
 from app.agents.rapporteur import Rapporteur
+import uuid
 
 
 def create_research_graph(
@@ -106,10 +107,21 @@ class ResearchWorkflow:
             query: str,
             max_iterations: Optional[int] = None,
             auto_approve: bool = False,
-            output_perform: str = "markdown"
+            output_perform: str = "markdown",
+            session_id: Optional[str] = None,
+            session_messages: Optional[list] = None
     ) -> dict:
+        thread_id = session_id or str(uuid.uuid4())
+        config = {
+            "configurable": {
+                "thread_id": thread_id
+            }
+        }
+
         initial_state = self.coordinator.initialize_research(
             query,
+            session_id=thread_id,
+            session_messages=session_messages,
             auto_approve=auto_approve,  # 是否自动批准查询计划
             output_format=output_perform
         )
@@ -117,7 +129,6 @@ class ResearchWorkflow:
         if max_iterations:
             initial_state['max_iterations'] = max_iterations
 
-        config = {"configurable": {"thread_id": "1"}}
         final_state = self.graph.invoke(initial_state, config=config)
 
         return final_state
@@ -127,10 +138,21 @@ class ResearchWorkflow:
             query: str,
             max_iterations: Optional[int] = None,
             auto_approve: bool = False,
-            output_perform: str = "markdown"
+            output_perform: str = "markdown",
+            session_id: Optional[str] = None,
+            session_messages: Optional[list] = None
     ):
+        thread_id = session_id or str(uuid.uuid4())
+        config = {
+            "configurable": {
+                "thread_id": thread_id
+            }
+        }
+
         initial_state = self.coordinator.initialize_research(
             query,
+            session_id=thread_id,
+            session_messages=session_messages,
             auto_approve=auto_approve,  # 是否自动批准查询计划
             output_format=output_perform
         )
@@ -138,7 +160,6 @@ class ResearchWorkflow:
         if max_iterations:
             initial_state['max_iterations'] = max_iterations
 
-        config = {"configurable": {"thread_id": "1"}}
         for output in self.graph.stream(initial_state, config=config):
             yield output
 
@@ -148,18 +169,27 @@ class ResearchWorkflow:
             max_iterations: Optional[int] = None,
             auto_approve: bool = False,
             human_approval_callback = None,
-            output_perform: str = "markdown"
+            output_perform: str = "markdown",
+            session_id: Optional[str] = None,
+            session_messages: Optional[list] = None
     ):
+        thread_id = session_id or str(uuid.uuid4())
+        config = {
+            "configurable": {
+                "thread_id": thread_id
+            }
+        }
+
         initial_state = self.coordinator.initialize_research(
             query,
+            session_id=thread_id,
+            session_messages=session_messages,
             auto_approve=auto_approve,  # 是否自动批准查询计划
             output_format=output_perform
         )
 
         if max_iterations:
             initial_state['max_iterations'] = max_iterations
-
-        config = {"configurable": {"thread_id": "1"}}
 
         # 跟踪我们是否已经处理中断审批
         approval_handled = False

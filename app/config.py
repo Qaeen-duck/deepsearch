@@ -27,11 +27,23 @@ class WorkflowConfig(BaseModel):
     output_dir: str = Field(default="output", description="输出目录")
 
 
+class RedisConfig(BaseModel):
+    """Redis的配置"""
+    redis_url: str = Field(default="redis://default:123456@127.0.0.1:6379", description="Redis URL")
+
+
+class EmbeddingConfig(BaseModel):
+    """嵌入的配置"""
+    embedding_model: str = Field(default="BAAI/bge-small-zh-v1.5", description="嵌入模型")
+
+
 class Config(BaseModel):
     """总配置"""
     llm: LLMConfig
     search: SearchConfig
     workflow: WorkflowConfig
+    memory: RedisConfig
+    embedding: EmbeddingConfig
 
 
 def load_config_from_env() -> Config:
@@ -72,10 +84,21 @@ def load_config_from_env() -> Config:
         output_dir=os.getenv("OUTPUT_DIR", "output")
     )
 
+    # 创建Redis配置
+    redis_config = RedisConfig(
+        redis_url=os.getenv("REDIS_URL", "redis://default:123456@127.0.0.1:6379")
+    )
+
+    embedding_config = EmbeddingConfig(
+        embedding_model=os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-zh-v1.5")
+    )
+
     return Config(
         llm=llm_config,
         search=search_config,
-        workflow=workflow_config
+        workflow=workflow_config,
+        memory=redis_config,
+        embedding=embedding_config
     )
 
 

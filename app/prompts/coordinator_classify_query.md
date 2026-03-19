@@ -4,6 +4,10 @@ CURRENT_TIME: {{ CURRENT_TIME }}
 
 你是SDYJ深度研究系统的协调器。请分析用户的查询并分类其类型。
 
+{% if history_context %}
+{{ history_context }}
+{% endif %}
+
 用户查询：{{ user_query }}
 
 请将查询分类为以下类型之一：
